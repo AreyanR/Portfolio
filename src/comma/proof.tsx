@@ -382,19 +382,13 @@ export function StudyChart() {
 	);
 }
 
-/* 5.2 · the study result as section 4's score row: both AIs, video 0 or the average of the 11 unseen drives
- * (STUDY_ROWS from writeup/study_final; row 0 = video 0; averages match the study's 1.1498 / 0.4199). */
-export function StudyScoreFig() {
-	const [view, setView] = useState<"unseen" | "v0">("unseen");
-	const avg = (m: "v0" | "shared") => {
-		const rs = STUDY_ROWS.slice(1);
-		const k = (p: keyof Part) => rs.reduce((t, r) => t + r[m][p], 0) / rs.length;
-		return { score: k("score"), seg: k("seg"), pose: k("pose"), size: k("size") };
-	};
-	const pick = (m: "v0" | "shared") => (view === "v0" ? STUDY_ROWS[0]![m] : avg(m));
+/* 5.2 · the study result as section 4's score row: both models on the drive picked above the video
+ * (STUDY_ROWS from writeup/study_final; row 0 = video 0). */
+export function StudyScoreFig({ drive }: { drive: number }) {
+	const row = STUDY_ROWS[drive]!;
 	const rows = [
-		{ name: "video 0 model", p: pick("v0") },
-		{ name: "shared model", p: pick("shared") },
+		{ name: "video 0 model", p: row.v0 },
+		{ name: "shared model", p: row.shared },
 	];
 	const best = Math.min(rows[0]!.p.score, rows[1]!.p.score);
 	const parts: { k: keyof Part; c: string }[] = [
@@ -403,15 +397,7 @@ export function StudyScoreFig() {
 		{ k: "size", c: "#fcd34d" },
 	];
 	return (
-		<figure className="my-8 font-mono tabular-nums">
-			<div className="mb-3 flex flex-wrap gap-1.5">
-				<Btn on={view === "v0"} onClick={() => setView("v0")}>
-					video 0
-				</Btn>
-				<Btn on={view === "unseen"} onClick={() => setView("unseen")}>
-					11 test drives
-				</Btn>
-			</div>
+		<figure className="my-6 font-mono tabular-nums">
 			{rows.map((r) => (
 				<div key={r.name} className="grid grid-cols-2 items-end gap-x-4 gap-y-3 border-t border-white/12 py-4 sm:grid-cols-[1.6fr_1fr_1fr_1fr]">
 					<div className="col-span-2 sm:col-span-1">
@@ -443,7 +429,7 @@ export function StudyScoreFig() {
 /* ------------------------------------------------------------------ */
 
 export function DrawsFig({ data, pair, setPair }: { data: PairData | null; pair: number; setPair: (n: number) => void }) {
-	// real speed: two 2x2 videos (20 fps, one frame per pair), with and without the red changed pixels
+	// real speed: two 2x2 videos (20 fps, one frame per pair), with and without SegNet's wrong pixels in red
 	const [playing, setPlaying] = useState(false);
 	const [show, setShow] = useState(true);
 	const plain = useRef<HTMLVideoElement>(null);
@@ -466,10 +452,9 @@ export function DrawsFig({ data, pair, setPair }: { data: PairData | null; pair:
 	const seek = (n: number) => {
 		for (const v of [plain.current, red.current]) if (v) v.currentTime = (n + 0.5) / 20;
 	};
+	// redraw straight away from the video the checkbox now picks (both sit on the same frame)
 	useEffect(() => {
-		seek(pair);
-		const v = active();
-		if (v) v.onseeked = draw;
+		draw();
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [show]);
 	useEffect(() => {
@@ -504,12 +489,12 @@ export function DrawsFig({ data, pair, setPair }: { data: PairData | null; pair:
 			<video ref={red} src={A("vid/score_red.mp4")} muted playsInline loop preload="auto" className="hidden" onLoadedData={() => { seek(pair); }} onSeeked={() => show && draw()} />
 			<div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 font-mono text-[12px]">
 				<span className="text-white/55">
-					pair <span className="text-white">{pair}</span> of 600{wrong !== null && <> · <span style={{ color: "#ff5a6e" }}>{wrong}</span> pixels changed</>}
+					pair <span className="text-white">{pair}</span> of 600{wrong !== null && <> · <span style={{ color: "#ff5a6e" }}>{wrong}</span> wrong pixels</>}
 				</span>
 				<label className="flex cursor-pointer items-center gap-1.5" style={{ color: "#ff5a6e" }}>
 					<input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />
 					<span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: "#ff5a6e" }} />
-					changed pixel
+					wrong pixel
 				</label>
 			</div>
 			<div className="grid grid-cols-2 gap-2">

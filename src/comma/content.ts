@@ -114,8 +114,8 @@ export const UPGRADES: Upgrade[] = [
 		claim: "Frame 1 belongs to PoseNet alone",
 		body: [
 			"The damage was limited to PoseNet, so the correction only needed to change frame 1, which SegNet does not evaluate. [PR #130 (fesalfayed)](#pr-130) used this approach by adding a faint pattern to frame 1.",
-			"I extended that idea into a correction fitted to each frame pair. The correction uses four shared 12 × 16 patterns and four coefficients per pair that control how much of each pattern is added. For each pair, the combined pattern is scaled to the full frame and added to frame 1. The shared patterns and coefficients are trained together through PoseNet to reproduce the motion measured on the original frames. I then refit the correction with the patterns and coefficients rounded to the same 8-bit values stored in the archive. The complete correction took {size:4.7 KB} at this stage.",
-			"My first correction was fitted to the full-precision model, but it stopped working after the model was reduced to 8-bit weights. I fitted it using the model reconstructed from the packed bytes, which is the exact version used during inflation. Across all 600 pairs, this reduced the pose part from {pose:0.3783} to {pose:0.0715} and the overall score from {score:0.6353} to {score:0.3316}.",
+			"I extended that idea into a correction fitted to each frame pair, since each pair is off in a different way. The correction uses four shared 12 × 16 patterns and four amounts per pair that control how much of each pattern is added. For each pair, the combined pattern is scaled to the full frame and added to frame 1. The patterns and amounts are trained together through PoseNet to reproduce the motion measured on the original frames. The complete correction took {size:4.7 KB}.",
+			"I fitted the correction on the 8-bit model that comma actually runs. Across all 600 pairs, this reduced the pose part from {pose:0.3783} to {pose:0.0715} and the overall score from {score:0.6353} to {score:0.3316}.",
 		],
 		quote: "Tune the thing that ships.",
 		tree: `after upgrade 3
@@ -155,13 +155,11 @@ export const UPGRADES: Upgrade[] = [
 		body: [
 			"A small map coder network predicted the maps better than any context I designed by hand. The encoded maps and the network together took {size:129.7 KB}, down from {size:197 KB}. The network itself accounted for {size:12.2 KB}.",
 			"In 3.1 and 3.4, I chose which neighboring pixels formed each context. Here the network learns which information is useful. For each pixel, it reads 30 already decoded neighbors and the previous five maps, then predicts a probability for each of the five classes.",
-			"The network rounds every layer's output down to a whole number and turns its outputs into probabilities with a fixed lookup table, which gives my encoder and comma's decoder identical probabilities on any machine. This is required because even one probability mismatch would cause the range decoder to misread that pixel and every pixel after it.",
-			"This version also used a smaller frame model with 24 channels, 8-bit weights, and range-coded weight storage. These changes reduced the model weights from {size:57 KB} to {size:33.8 KB}. I built this version without the pose correction at first, and the smaller model produced a pose part of {pose:0.0798}.",
-			"The pose correction is fitted to the exact frames produced by the model, so I fitted a new one for the smaller model. This reduced the pose part to {pose:0.0406}. Training the correction three times longer reduced it again to {pose:0.0360} without increasing the archive size.",
-			"The new map coder and frame model reduced the score from {score:0.3076} to {score:0.2518}. Adding the new pose correction brought it down further to {score:0.2107}.",
+			"The network rounds every layer's output to the nearest whole number and turns its outputs into probabilities with a fixed lookup table, which gives my encoder and comma's decoder identical probabilities on any machine. This is required because even one probability mismatch would cause the range decoder to misread that pixel and every pixel after it.",
+			"Together with a smaller frame model, which cut the weights from {size:57 KB} to {size:33.8 KB}, this reduced the score from {score:0.3076} to {score:0.2107}.",
 		],
 		tree: `after upgrade 5
-├── score     0.3076 → 0.2518
+├── score     0.3076 → 0.2107
 ├── maps      197 KB → 129.7 KB
 └── weights   57 KB → 33.8 KB`,
 	},
@@ -194,8 +192,8 @@ export const UPGRADES: Upgrade[] = [
 		claim: "Fewer bits won, even with more mistakes",
 		body: [
 			"SegNet's remaining mistakes were concentrated along class boundaries, and a larger frame model could draw those boundaries more sharply. A 48-channel model reduced the seg part from {seg:0.0604} to {seg:0.0239}, but its 8-bit weights added {size:74 KB} to the archive. That size increase outweighed the improvement, so I reduced the bits per weight to afford more channels.",
-			"I first tried converting an already trained model from 8-bit to 5-bit weights. Its seg part jumped from {seg:0.0228} to {seg:0.1025}. So I trained the model with 5-bit rounding enabled from the beginning, allowing it to adapt to the reduced precision. Each row of weights received its own scale, restricted to powers of 2^{1/8}, and each weight was rounded to an integer from −15 to 15.",
-			"This allowed the model to use 32 channels in {size:29.6 KB}, less than the {size:33.8 KB} required by the 24-channel model at 8 bits. The sharper reconstruction reduced the seg part from {seg:0.0584} to {seg:0.0443}. The layers responsible for frame 1 remained at 8 bits because reducing their precision further caused PoseNet to fail. As a result, the complete archive still grew by {size:9.8 KB}.",
+			"I trained the model with 5-bit rounding enabled from the beginning, allowing it to adapt to the reduced precision. Rounding an already trained model to 5 bits instead raised its seg part from {seg:0.0228} to {seg:0.1025}. Each row of weights received its own scale, restricted to powers of 2^{1/8}, and each weight was rounded to an integer from −15 to 15.",
+			"This allowed the model to use 32 channels in {size:29.6 KB}, less than the {size:33.8 KB} of the 8-bit model from 3.5. The sharper reconstruction reduced the seg part from {seg:0.0584} to {seg:0.0443}. The layers responsible for frame 1 remained at 8 bits because reducing their precision further caused PoseNet to fail. As a result, the complete archive still grew by {size:9.8 KB}.",
 			"The map-cleaning decisions depend on the exact frames produced by the model. After changing the model, I cleaned the maps again. The 5-bit model reduced the score from {score:0.2081} to {score:0.2050}, and the second cleaning reduced it further to {score:0.2004}.",
 		],
 		tree: `after upgrade 8

@@ -493,6 +493,8 @@ export function VideoFig({
 	bigLabels = false,
 	hidePair = false,
 	badge,
+	aspect,
+	below,
 }: {
 	src: string;
 	labels: string[];
@@ -503,6 +505,8 @@ export function VideoFig({
 	bigLabels?: boolean; // larger panel labels, for the section 2 inflate video
 	hidePair?: boolean; // no pair counter, for the training video (one pair, many steps)
 	badge?: (t: number) => string; // corner text in place of the pair counter
+	aspect?: string; // fixed width / height, so the box keeps its size while a new src loads
+	below?: ReactNode; // shown right under the play bar
 }) {
 	const ref = useRef<HTMLVideoElement>(null);
 	const [t, setT] = useState(0);
@@ -523,8 +527,14 @@ export function VideoFig({
 					loop
 					preload="metadata"
 					className="block w-full"
+					style={aspect ? { aspectRatio: aspect } : undefined}
 					onTimeUpdate={(e) => setT(e.currentTarget.currentTime)}
 					onLoadedMetadata={(e) => setDur(e.currentTarget.duration)}
+					onLoadStart={() => {
+						// a new src starts paused at 0 without firing pause, so reset the controls here
+						setPlaying(false);
+						setT(0);
+					}}
 					onPlay={() => setPlaying(true)}
 					onPause={() => setPlaying(false)}
 				/>
@@ -558,6 +568,7 @@ export function VideoFig({
 					{t.toFixed(0)}s / {dur.toFixed(0)}s
 				</span>
 			</div>
+			{below}
 			{caption && <Caption>{caption}</Caption>}
 		</figure>
 	);
@@ -565,24 +576,24 @@ export function VideoFig({
 
 /* 5.2 · the study video with a drive picker (writeup/build/make_unseen_video_final.py via run_drive_videos.sh:
  * vid/drive_NN.mp4, NN = index in STUDY_ROWS, 00 = video 0). Each drive drawn exactly as the study ran it. */
-export function StudyVideoFig() {
-	const [i, setI] = useState(8); // the hardest unseen drive opens the figure
+export function StudyVideoFig({ i, setI }: { i: number; setI: (k: number) => void }) {
+	// the drive picker sits under the play bar, next to the scores it also switches
 	return (
-		<div>
-			<div className="mb-2 flex flex-wrap gap-1.5">
-				{STUDY_ROWS.map((_, k) => (
-					<Btn key={k} on={k === i} onClick={() => setI(k)}>
-						{k === 0 ? "video 0" : `d${k}`}
-					</Btn>
-				))}
-			</div>
-			<VideoFig
-				key={i}
-				src={`drive_${String(i).padStart(2, "0")}.mp4`}
-				labels={["original", "video 0 model", "shared model"]}
-				framesPerPair={1}
-			/>
-		</div>
+		<VideoFig
+			src={`drive_${String(i).padStart(2, "0")}.mp4`}
+			aspect="2 / 1"
+			labels={["original", "video 0 model", "shared model"]}
+			framesPerPair={1}
+			below={
+				<div className="mt-3 flex flex-wrap gap-1.5">
+					{STUDY_ROWS.map((_, k) => (
+						<Btn key={k} on={k === i} onClick={() => setI(k)}>
+							{k === 0 ? "video 0" : `d${k}`}
+						</Btn>
+					))}
+				</div>
+			}
+		/>
 	);
 }
 
@@ -1691,8 +1702,12 @@ function paintChange(cv: HTMLCanvasElement | null, chw: (c: number, y: number, x
 	ctx.drawImage(small, 0, 0, cv.width, cv.height);
 }
 
+const AMOUNT_LIMIT = 1.6; // every pair's real amounts sit within ±1.55
+
 export function PatternMixFig() {
 	const [d, setD] = useState<MixData | null>(null);
+	const pair = MIX_PAIR;
+	const [amounts, setAmounts] = useState<number[] | null>(null);
 	const tiles = useRef<(HTMLCanvasElement | null)[]>([]);
 	const result = useRef<HTMLCanvasElement>(null);
 	useEffect(() => {
@@ -1701,35 +1716,46 @@ export function PatternMixFig() {
 			.then(setD)
 			.catch(() => setD(null));
 	}, []);
+	// the sliders start at the pair's real fitted amounts
 	useEffect(() => {
-		if (!d) return;
+		if (d) setAmounts([...d.amounts[pair]!]);
+	}, [d, pair]);
+	useEffect(() => {
+		if (!d || !amounts) return;
 		d.patterns.forEach((p, k) => paintChange(tiles.current[k] ?? null, (c, y, x) => p[c]![y]![x]!));
-	}, [d]);
+	}, [d, amounts === null]);
 	useEffect(() => {
-		if (!d) return;
-		const a = d.amounts[MIX_PAIR]!;
-		paintChange(result.current, (c, y, x) => a.reduce((sum, ak, k) => sum + ak * d.patterns[k]![c]![y]![x]!, 0));
-	}, [d]);
-	if (!d) return null;
+		if (!d || !amounts) return;
+		paintChange(result.current, (c, y, x) => amounts.reduce((sum, ak, k) => sum + ak * d.patterns[k]![c]![y]![x]!, 0));
+	}, [d, amounts]);
+	if (!d || !amounts) return null;
+	const setOne = (k: number, v: number) => setAmounts(amounts.map((a, i) => (i === k ? v : a)));
 	return (
 		<figure className="my-8 rounded-xl border border-white/10 p-5">
-			<div className="mb-4">
-				<Label>pair {MIX_PAIR}</Label>
-			</div>
 			<div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
 				<div className="grid w-full grid-cols-2 gap-3 sm:w-[46%]">
 					{d.patterns.map((_, k) => (
 						<div key={k}>
 							<canvas ref={(c) => { tiles.current[k] = c; }} width={160} height={120} className="block w-full rounded" aria-label={`Shared pattern ${k + 1}`} />
 							<div className="mt-1.5 font-mono text-[11.5px] text-white/80">
-								pattern {k + 1} <span className="text-white/50">× {d.amounts[MIX_PAIR]![k]!.toFixed(2).replace("-", "−")}</span>
+								pattern {k + 1} <span className="text-white/50">× {amounts[k]!.toFixed(2).replace("-", "−")}</span>
 							</div>
+							<input
+								type="range"
+								min={-AMOUNT_LIMIT}
+								max={AMOUNT_LIMIT}
+								step={0.01}
+								value={amounts[k]!}
+								onChange={(e) => setOne(k, Number(e.target.value))}
+								className="cw-focus mt-1 block w-full accent-white/70"
+								aria-label={`Amount of pattern ${k + 1}`}
+							/>
 						</div>
 					))}
 				</div>
 				<div className="text-3xl text-white/50">=</div>
 				<div className="w-full flex-1">
-					<canvas ref={result} width={512} height={384} className="block w-full rounded" aria-label={`The mix added to frame 1 of pair ${MIX_PAIR}`} />
+					<canvas ref={result} width={512} height={384} className="block w-full rounded" aria-label={`The mix added to frame 1 of pair ${pair}`} />
 					<div className="mt-1.5 font-mono text-[11.5px] text-white/80">combined pattern</div>
 				</div>
 			</div>
@@ -1737,11 +1763,9 @@ export function PatternMixFig() {
 	);
 }
 
-const DIAL_STEPS = ["dial33_000.jpg", "dial33_025.jpg", "dial33_050.jpg", "dial33_075.jpg", "dial33_100.jpg"]; // real frames at 0-100% correction
-
 export function CorrectionDial() {
 	const [d, setD] = useState<PoseErrData | null>(null);
-	// plays once when scrolled to: red line draws (0-1.2 s), then green line + frame 1 fading in the correction + the count (1.2-2.8 s)
+	// plays once when scrolled to: red bar grows (0-1.2 s), then the green bar (1.2-2.8 s)
 	const ref = useRef<HTMLElement>(null);
 	const [ms, setMs] = useState(0);
 	useEffect(() => {
@@ -1784,38 +1808,10 @@ export function CorrectionDial() {
 	const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 	const pRed = ease(ms / 1200);
 	const pGreen = ease((ms - 1200) / 1600);
-	const dialIdx = Math.min(DIAL_STEPS.length - 1, Math.floor(pGreen * DIAL_STEPS.length));
-	const panels = [
-		{ name: "Correction off", img: "dial33_000.jpg", color: "#ff5a6e" },
-		{ name: "Correction on", img: "", color: "#86efac" },
-	];
 	return (
 		<figure ref={ref} className="my-8 rounded-xl border border-white/10 p-5">
-			<div className="mb-4">
-				<Label>codec after this step</Label>
-			</div>
-			<div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-				{panels.map((p) => (
-					<div key={p.name}>
-						<div className="mb-2 flex items-center gap-2 border-b border-white/10 pb-2 text-[15px]">
-							<span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: p.color }} />
-							{p.name}
-						</div>
-						{p.img ? (
-							<img src={F(p.img)} alt={`Frame 1 of pair 300, ${p.name.toLowerCase()}`} className="block w-full rounded" />
-						) : (
-							<div className="relative">
-								<img src={F("dial33_100.jpg")} alt="Frame 1 of pair 300, correction on" className="block w-full rounded" style={{ opacity: 0 }} />
-								{DIAL_STEPS.map((src, i) => (
-									<img key={src} src={F(src)} alt="" aria-hidden className="absolute inset-0 block h-full w-full rounded" style={{ opacity: i === dialIdx ? 1 : 0 }} />
-								))}
-							</div>
-						)}
-					</div>
-				))}
-			</div>
-			{/* the whole drive, correction off vs on: the pose parts the text quotes (comma's evaluator) and how many pairs improved */}
-			<div className="mt-6 grid gap-3 font-mono text-[13px] tabular-nums">
+			{/* the whole drive, correction off vs on: the pose parts the text quotes (comma's evaluator) */}
+			<div className="grid gap-3 font-mono text-[13px] tabular-nums">
 				{(
 					[
 						["correction off", 0.3783, "#ff5a6e", pRed],
@@ -2818,11 +2814,8 @@ export function CleanFramesFig() {
 				<div>
 					<Label>frame {f.frame}</Label>
 					<div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-						<span className="text-[20px] leading-none text-white">
-							{f.before} <span className="text-white/40">→</span> {f.after}
-						</span>
 						<span className="text-[12px] text-white/50">wrong pixels</span>
-						<span className="text-[12px]">
+						<span className="text-[15px]">
 							<span className="text-[#86efac]">{f.fixed} fixed</span> <span className="text-white/40">·</span> <span className="text-[#ff5a6e]">{f.broke} new</span>
 						</span>
 					</div>

@@ -15,7 +15,7 @@ import {
 } from "./content";
 import { HintsFig, NeuralGuessFig, PixelGuessFig } from "./coder";
 import { FirstScore, ORDER, UpgradeTracker } from "./meter";
-import { BitsFig, PatternMixFig, CorrectionDial, HowItWorksFig, RewriteFig, StudyVideoFig, RefitFig, SegTrainingFig, PoseTrainingFig, CleanFramesFig, BitsThreeFig, TieStepsFig, FinalPipelineFig } from "./figures";
+import { BitsFig, PatternMixFig, HowItWorksFig, RewriteFig, StudyVideoFig, SegTrainingFig, PoseTrainingFig, CleanFramesFig, BitsThreeFig, TieStepsFig, FinalPipelineFig } from "./figures";
 import { ArchiveDonut, DrawsFig, ScoreJourney, StudyScoreFig, type PairData } from "./proof";
 import { A, md, P, Prose, Section, Sub } from "./ui";
 
@@ -353,12 +353,11 @@ export default function CommaWriteup() {
 					</Step>
 					<Step u={U("u3")}>
 						<PatternMixFig />
-						<CorrectionDial />
 					</Step>
 					<Step u={U("u4")}>
 						<HintsFig />
 					</Step>
-					<Step u={U("u5")} after={{ 2: <NeuralGuessFig />, 5: <RefitFig /> }} />
+					<Step u={U("u5")} after={{ 2: <NeuralGuessFig /> }} />
 					<Step u={U("u7")}>
 						<CleanFramesFig />
 					</Step>
@@ -398,8 +397,7 @@ export default function CommaWriteup() {
 						<P>{STUDY.intro}</P>
 						<P>{STUDY.result}</P>
 					</Prose>
-					<StudyVideoFig />
-					<StudyScoreFig />
+					<StudyFigs />
 					<Prose>
 						<P>{STUDY.setup}</P>
 						<P>{STUDY.protocol}</P>
@@ -455,5 +453,16 @@ export default function CommaWriteup() {
 
 			</main>
 		</div>
+	);
+}
+
+/** Section 4's video and score rows share one drive picker. */
+function StudyFigs() {
+	const [drive, setDrive] = useState(8); // the hardest unseen drive opens the figure
+	return (
+		<>
+			<StudyVideoFig i={drive} setI={setDrive} />
+			<StudyScoreFig drive={drive} />
+		</>
 	);
 }
