@@ -4,17 +4,36 @@ const GITHUB_USER = "AreyanR";
 
 /** Preferred display order (top → bottom). Unlisted repos go after these. */
 const PROJECT_ORDER = [
-	"SitRight",
-	"ML-Ecosystem",
-	"ML-Agents-Racing-Simulation",
 	"Motor-Learning-Research-Project",
+	"steel-defect-classification",
+	"ML-Ecosystem",
+	"SitRight",
+	// games and older work go last
+	"Sisyphus-Simulator-UE5-",
+	"VR-XR-GameRoom",
 	"CardBoard-Boxing",
 	"BattleBoards",
-	"VR-XR-GameRoom",
-	"Sisyphus-Simulator-UE5-",
+	"ML-Agents-Racing-Simulation",
 	"AI-Coursework",
 	"Portfolio",
 ];
+
+/** Card titles that differ from the GitHub repo name. */
+const DISPLAY_NAMES: Record<string, string> = {
+	"steel-defect-classification": "Steel-Defect-Classification",
+};
+
+/** Card descriptions that replace the GitHub repo description. */
+const DESCRIPTIONS: Record<string, string> = {
+	"steel-defect-classification":
+		"Classifies six kinds of hot-rolled steel surface defects from grayscale images. I compared HOG, LBP and Gabor texture features with SVMs against a fine-tuned ResNet-18, which reached 98.89% test accuracy (356/360), and used Grad-CAM to check that the model looks at the defects.",
+};
+
+/** Card labels that override the automatic guess. */
+const KIND_OVERRIDES: Record<string, Kind> = {
+	"steel-defect-classification": "vision",
+	"Sisyphus-Simulator-UE5-": "game",
+};
 
 const PROJECT_TECHNOLOGIES: Record<string, string[]> = {
 	"comma.ai Compression Challenge": ["Python", "PyTorch", "Machine Learning", "Quantization", "Range coding"],
@@ -28,6 +47,7 @@ const PROJECT_TECHNOLOGIES: Record<string, string[]> = {
 		"Express",
 		"PostgreSQL",
 	],
+	"steel-defect-classification": ["Python", "PyTorch", "ResNet-18", "scikit-learn", "scikit-image", "Grad-CAM"],
 	SitRight: ["Python", "OpenCV", "MediaPipe", "customtkinter", "plyer"],
 	"ML-Ecosystem": ["Unity", "C#", "Unity ML-Agents", "Python"],
 	"ML-Agents-Racing-Simulation": ["Unity", "C#", "Unity ML-Agents"],
@@ -83,13 +103,15 @@ const COMMA_PROJECT: Repo = {
 	updated_at: new Date().toISOString(),
 };
 
-type Kind = "product" | "challenge" | "game" | "simulation" | "research" | "tool" | "web";
+type Kind = "product" | "challenge" | "game" | "simulation" | "research" | "vision" | "tool" | "web";
 
 type Props = {
 	username?: string;
 };
 
 function classifyRepo(repo: Repo): Kind {
+	const override = KIND_OVERRIDES[repo.name];
+	if (override) return override;
 	const blob = `${repo.name} ${repo.description || ""}`.toLowerCase();
 	if (
 		/\b(portfolio|website|webpage|landing)\b/.test(blob) ||
@@ -118,6 +140,7 @@ const KIND_LABEL: Record<Kind, string> = {
 	game: "Game",
 	simulation: "Simulation",
 	research: "Research",
+	vision: "Computer Vision",
 	tool: "Tool",
 	web: "Web",
 };
@@ -172,6 +195,12 @@ function KindIcon({ kind }: { kind: Kind }) {
 				<path d="M15 15l5 5" />
 			</svg>
 		),
+		vision: (
+			<svg {...common}>
+				<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
+				<circle cx="12" cy="12" r="2.8" />
+			</svg>
+		),
 		tool: (
 			<svg {...common}>
 				<path d="M14.7 6.3a4.2 4.2 0 0 0-5.9 5.9L3 18l3 3 5.8-5.8a4.2 4.2 0 0 0 5.9-5.9l-2.5 2.5-2.5-2.5 2.5-2.5z" />
@@ -201,13 +230,15 @@ function ProjectCard({
 	internal?: boolean;
 }) {
 	const technologies = PROJECT_TECHNOLOGIES[repo.name] || (repo.language ? [repo.language] : []);
+	const title = DISPLAY_NAMES[repo.name] ?? repo.name;
+	const description = DESCRIPTIONS[repo.name] ?? repo.description;
 
 	return (
 		<a
 			href={repo.html_url}
 			target={internal ? undefined : "_blank"}
 			rel={internal ? undefined : "noreferrer"}
-			aria-label={`${repo.name} — ${KIND_LABEL[kind]}${internal ? "" : " — on GitHub"}`}
+			aria-label={`${title} — ${KIND_LABEL[kind]}${internal ? "" : " — on GitHub"}`}
 			className="project-card"
 		>
 			<div className="project-card__head">
@@ -219,8 +250,8 @@ function ProjectCard({
 					{internal ? "→" : "↗"}
 				</span>
 			</div>
-			<h3>{repo.name}</h3>
-			<p>{repo.description || "Open on GitHub →"}</p>
+			<h3>{title}</h3>
+			<p>{description || "Open on GitHub →"}</p>
 			{technologies.length > 0 ? (
 				<div className="mt-4 border-t border-white/[0.08] pt-3">
 					<p className="font-mono text-[10px] text-white/35">Technologies</p>
@@ -276,7 +307,7 @@ export default function ProjectsCarousel({
 							+new Date(b.updated_at) - +new Date(a.updated_at)
 						);
 					})
-					.slice(0, 10);
+					.slice(0, 12);
 				setRepos(cleaned);
 			} catch {
 				if (!cancelled) setError(true);
