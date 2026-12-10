@@ -32,11 +32,13 @@ const DESCRIPTIONS: Record<string, string> = {
 /** Card labels that override the automatic guess. */
 const KIND_OVERRIDES: Record<string, Kind> = {
 	"steel-defect-classification": "vision",
+	SitRight: "vision",
+	"AI-Coursework": "coursework",
 	"Sisyphus-Simulator-UE5-": "game",
 };
 
 const PROJECT_TECHNOLOGIES: Record<string, string[]> = {
-	"comma.ai Compression Challenge": ["Python", "PyTorch", "Machine Learning", "Quantization", "Range coding"],
+	"Video Compression Challenge": ["Python", "PyTorch", "Machine Learning", "Quantization", "Range coding"],
 	Kurbzy: [
 		"Swift",
 		"SwiftUI",
@@ -94,16 +96,16 @@ const KURBZY_PRODUCT: Repo = {
 // the comma.ai challenge write-up lives on this site (comma/index.html), so it opens in the same tab
 const COMMA_PROJECT: Repo = {
 	id: -2,
-	name: "comma.ai Compression Challenge",
+	name: "Video Compression Challenge",
 	description:
-		"My entry to comma.ai's video compression challenge. It compresses one minute of dashcam video to 179.6 KB by storing only what comma's two neural networks need to see, for a score of 0.1682.",
+		"Compresses one minute of dashcam video to 179.6 KB by storing only what two driving neural networks need to see, for a score of 0.1682.",
 	html_url: `${import.meta.env.BASE_URL}comma/`,
 	language: "Python",
 	stargazers_count: 0,
 	updated_at: new Date().toISOString(),
 };
 
-type Kind = "product" | "challenge" | "game" | "simulation" | "research" | "vision" | "tool" | "web";
+type Kind = "product" | "challenge" | "game" | "simulation" | "research" | "vision" | "coursework" | "tool" | "web";
 
 type Props = {
 	username?: string;
@@ -119,7 +121,7 @@ function classifyRepo(repo: Repo): Kind {
 	) {
 		return "web";
 	}
-	if (/\b(research|motor.?learning|coursework|study)\b/.test(blob)) {
+	if (/\b(research|motor.?learning|study)\b/.test(blob)) {
 		return "research";
 	}
 	if (/simulat|ml-?agents|ecosystem|\bvr\b|\bxr\b|reinforcement/.test(blob)) {
@@ -141,6 +143,7 @@ const KIND_LABEL: Record<Kind, string> = {
 	simulation: "Simulation",
 	research: "Research",
 	vision: "Computer Vision",
+	coursework: "Coursework",
 	tool: "Tool",
 	web: "Web",
 };
@@ -199,6 +202,12 @@ function KindIcon({ kind }: { kind: Kind }) {
 			<svg {...common}>
 				<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
 				<circle cx="12" cy="12" r="2.8" />
+			</svg>
+		),
+		coursework: (
+			<svg {...common}>
+				<path d="M4 5.5c2.7-1 5.3-.8 8 1 2.7-1.8 5.3-2 8-1v13c-2.7-1-5.3-.8-8 1-2.7-1.8-5.3-2-8-1z" />
+				<path d="M12 6.5v13" />
 			</svg>
 		),
 		tool: (
@@ -337,7 +346,7 @@ export default function ProjectsCarousel({
 			</div>
 
 			<div className="project-grid">
-				<ProjectCard repo={COMMA_PROJECT} kind="challenge" metaLabel="Nov 2026" internal />
+				<ProjectCard repo={COMMA_PROJECT} kind="research" metaLabel="Nov 2026" internal />
 				<ProjectCard
 					repo={KURBZY_PRODUCT}
 					kind="product"
