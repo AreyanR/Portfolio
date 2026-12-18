@@ -26,17 +26,17 @@ export const BUILT = [
 export const TESTED = [
 	"To see how closely the simulator matched the real rig, I tested it using the contest winner i-jared's publicly available [controller script](https://github.com/i-jared/balltoss-bot) **without changing a single line of code**.",
 	"It successfully located balls through the camera feed, picked them up, passed them between the arms, and coordinated all three arms to get the balls across the scoring line together.",
-	"On the real rig, its winning turn scored **943 points**. Across **24 full turns** in my simulator, it achieved a typical score of about **679 points** and a highest score of **1,324 points**. More importantly, in every turn, it successfully got **all three balls across the scoring line together** at least once.",
+	"On the real rig, its winning turn scored **943 points**. Across **24 full turns** in my simulator, it achieved an average score of about **722 points** and a highest score of **1,324 points**. More importantly, in every turn, it successfully got **all three balls across the scoring line together** at least once.",
 ];
 
 export const LIMITS = [
-	"I reverse-engineered the simulator using comma's photos, videos, publicly available code, and measurements shared by the contest winner. Without direct access to the physical rig, there are limitations to how accurately I can replicate its behavior.",
-	"For instance, 8 of the 24 simulated turns exceeded the controller script's best real-world score, suggesting that certain aspects of the simulated environment may be more forgiving than their real-world counterparts.",
+	"I reverse-engineered the simulator using comma's photos, videos, publicly available code, and measurements shared by the contest winner. Without direct access to the physical rig, I could only approximate certain aspects of its behavior.",
+	"For instance, 8 of the 24 simulated turns exceeded the controller script's best real-world score, suggesting that certain aspects of the simulated environment may make the challenge easier in simulation than on the real rig.",
 ];
 
 export const CREDITS =
 	"Real footage and photos by [comma.ai](https://blog.comma.ai/balltoss/). Winning controller script and rig measurements by [i-jared](https://github.com/i-jared/balltoss-bot). Arm model by [The Robot Studio](https://github.com/TheRobotStudio/SO-ARM100).";
 
 export const NEXT = [
-	"I'd like to test a wider range of controller scripts submitted during the contest and compare their simulated performance with their real-world results to better understand where the simulator accurately reflects the physical rig and where it needs improvement.",
+	"I'd like to test more controller scripts from the contest and compare their performance in simulation with their real-world results to identify where the simulator needs further refinement.",
 ];
