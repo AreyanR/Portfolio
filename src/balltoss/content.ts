@@ -19,7 +19,7 @@ export const IDEA = [
 ];
 
 export const BUILT = [
-	"I built a simulator that recreates the original Balltoss environment, from the three robot arms and the sloped playing field to the overhead camera and scoring system.",
+	"I rebuilt the Balltoss challenge in simulation, including the three robot arms, the sloped playing field, and the original camera and scoring systems.",
 	"By recreating the API used by the real rig, I made it possible for participants to load their existing controller scripts directly into the simulator through a web interface, watch them run in real time, track their scores, and review replays without having to rewrite their control logic.",
 ];
 
