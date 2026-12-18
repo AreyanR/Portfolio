@@ -38,6 +38,7 @@ const KIND_OVERRIDES: Record<string, Kind> = {
 };
 
 const PROJECT_TECHNOLOGIES: Record<string, string[]> = {
+	"Balltoss Simulator": ["Python", "Robotics", "Physics simulation", "Computer vision"],
 	"Video Compression Challenge": ["Python", "PyTorch", "Machine Learning", "Quantization", "Range coding"],
 	Kurbzy: [
 		"Swift",
@@ -89,6 +90,18 @@ const KURBZY_PRODUCT: Repo = {
 	html_url: "https://kurbzy.com",
 	homepage: "https://kurbzy.com",
 	language: "Swift",
+	stargazers_count: 0,
+	updated_at: new Date().toISOString(),
+};
+
+// the balltoss write-up lives on this site too (balltoss/index.html)
+const BALLTOSS_PROJECT: Repo = {
+	id: -3,
+	name: "Balltoss Simulator",
+	description:
+		"Recreates comma.ai's Balltoss robot arms, field and camera in simulation, so participants can test their controller scripts before using the real rig.",
+	html_url: `${import.meta.env.BASE_URL}balltoss/`,
+	language: "Python",
 	stargazers_count: 0,
 	updated_at: new Date().toISOString(),
 };
@@ -346,6 +359,7 @@ export default function ProjectsCarousel({
 			</div>
 
 			<div className="project-grid">
+				<ProjectCard repo={BALLTOSS_PROJECT} kind="simulation" metaLabel="Dec 2026" internal />
 				<ProjectCard repo={COMMA_PROJECT} kind="research" metaLabel="Nov 2026" internal />
 				<ProjectCard
 					repo={KURBZY_PRODUCT}

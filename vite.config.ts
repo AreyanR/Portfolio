@@ -27,6 +27,7 @@ export default defineConfig(({ command }) => ({
 			input: {
 				main: path.resolve(__dirname, "index.html"),
 				comma: path.resolve(__dirname, "comma/index.html"),
+				balltoss: path.resolve(__dirname, "balltoss/index.html"),
 			},
 		},
 	},
