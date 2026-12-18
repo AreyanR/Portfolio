@@ -26,12 +26,12 @@ export const BUILT = [
 export const TESTED = [
 	"To see how closely the simulator matched the real rig, I tested it using the contest winner i-jared's publicly available [controller script](https://github.com/i-jared/balltoss-bot) **without changing a single line of code**.",
 	"It read the ball positions sent by the rig, picked up the balls, passed them between the arms, and coordinated all three arms to get the balls across the scoring line together.",
-	"On the real rig, its winning turn scored **943 points**. Across **24 full turns** in my simulator, it achieved an average score of about **722 points** and a highest score of **1,324 points**. More importantly, in every turn, it successfully got **all three balls across the scoring line together** at least once.",
+	"On the real rig, its winning turn scored **943 points**. Across **24 full turns** in my simulator, it achieved an average score of about **518 points** and a highest score of **1,386 points**. More importantly, in 23 of the 24 turns, it successfully got **all three balls across the scoring line together** at least once.",
 ];
 
 export const LIMITS = [
 	"I reverse-engineered the simulator using comma's photos, videos, publicly available code, and measurements shared by the contest winner. Without direct access to the physical rig, I could only approximate certain aspects of its behavior.",
-	"For instance, 8 of the 24 simulated turns exceeded the controller script's best real-world score, which suggests the simulator may be easier than the real rig in some ways.",
+	"In 4 of the 24 simulated turns, the controller script exceeded its best real-world score, suggesting that the challenge may be slightly easier in simulation.",
 ];
 
 export const CREDITS =
