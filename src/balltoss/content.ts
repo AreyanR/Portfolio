@@ -24,7 +24,7 @@ export const BUILT = [
 ];
 
 export const TESTED = [
-	"To evaluate how closely the simulator matched the real rig, I wanted to test a controller script that had already proven itself on the physical hardware. The contest winner, i-jared, made his [controller script](https://github.com/i-jared/balltoss-bot) publicly available, so I ran it in my simulator **without changing a single line of its code**.",
+	"To see how closely the simulator matched the real rig, I tested it using the contest winner i-jared's publicly available [controller script](https://github.com/i-jared/balltoss-bot) **without changing a single line of code**.",
 	"It successfully located balls through the camera feed, picked them up, passed them between the arms, and coordinated all three arms to get the balls across the scoring line together.",
 	"On the real rig, its winning turn scored **943 points**. Across **24 full turns** in my simulator, it achieved a typical score of about **679 points** and a highest score of **1,324 points**. More importantly, in every turn, it successfully got **all three balls across the scoring line together** at least once.",
 ];
