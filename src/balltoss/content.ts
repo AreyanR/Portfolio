@@ -8,14 +8,14 @@ export const TITLE = "Balltoss Simulator";
 
 export const PROBLEM = [
 	"comma.ai hosted a robotics challenge called [Balltoss](https://blog.comma.ai/balltoss/), where participants write controller scripts to control three robot arms on a sloped playing field. The objective is to throw balls past a red line, with **significantly more points** awarded when multiple balls are across the line at the same time.",
-	"During the contest, the arms broke **19 times in just six days**, each time requiring someone at comma to intervene and repair them.",
-	"Comma acknowledged that the challenge [“needs to be more reliable to be sustainable”](https://blog.comma.ai/balltoss/) and is currently working on a sturdier version.",
+	"Over six days, more than 100 people participated, and the arms broke **19 times**, each time requiring someone at comma to intervene and repair them.",
+	"Comma acknowledged that the challenge [“needs to be more reliable to be sustainable”](https://blog.comma.ai/balltoss/).",
 ];
 
 export const IDEA = [
-	"When I read about the challenge and how often the hardware broke, my intuition was, why not simulate it?",
-	"Participants could **develop, test, and refine their controller scripts on their own computers** before ever using the real robot arms. They could experiment without worrying about damaging the hardware, run as many turns as they want, and never wait for an available time slot.",
-	"Although a simulator can't guarantee that a controller script will behave perfectly in the real world, it could serve as a **layer of testing** before putting that code on the physical robots.",
+	"The goal wasn't to replace the physical challenge but to give participants a way to prepare for it.",
+	"During the contest, 136 people played 1,640 slots, and only 46 of them ever got a ball over the line. Every one of those attempts happened on the real arms.",
+	"With a simulator, participants could **write, test, and fix their controller scripts on their own computers**. They could try risky ideas without breaking anything, play as many turns as they want, and never wait for a time slot.",
 ];
 
 export const BUILT = [
