@@ -58,7 +58,7 @@ export default function BalltossWriteup() {
 				<Prose text={PROBLEM} />
 				<Heading>My idea</Heading>
 				<Prose text={IDEA} />
-				<Heading>What I built</Heading>
+				<Heading>What I did</Heading>
 				<Prose text={BUILT} />
 				<Media file="simulator.png" need="The simulator's screen while a controller script is playing" caption="" />
 				<Heading>Validating the simulator</Heading>
