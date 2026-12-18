@@ -9,12 +9,12 @@ export const TITLE = "Balltoss Simulator";
 export const PROBLEM = [
 	"comma.ai hosted a robotics challenge called [Balltoss](https://blog.comma.ai/balltoss/), where participants write controller scripts to control three robot arms on a sloped playing field. The objective is to throw balls past a red line, with **significantly more points** awarded when multiple balls are across the line at the same time.",
 	"Over six days, more than 100 people participated, and the arms broke **19 times**, each time requiring someone at comma to intervene and repair them.",
-	"Comma acknowledged that the challenge [“needs to be more reliable to be sustainable”](https://blog.comma.ai/balltoss/).",
+	"comma acknowledged that the challenge [“needs to be more reliable to be sustainable”](https://blog.comma.ai/balltoss/).",
 ];
 
 export const IDEA = [
 	"The goal wasn't to replace the physical challenge but to give participants a way to prepare for it.",
-	"During the contest, 136 people played 1,640 slots, and only 46 of them ever got a ball over the line. Every one of those attempts happened on the real arms.",
+	"During the contest, players used 1,640 slots, and only 46 players ever got a ball over the line. Every one of those attempts happened on the real arms.",
 	"With a simulator, participants could **write, test, and fix their controller scripts on their own computers**. They could try risky ideas without breaking anything, play as many turns as they want, and never wait for a time slot.",
 ];
 
@@ -25,13 +25,13 @@ export const BUILT = [
 
 export const TESTED = [
 	"To see how closely the simulator matched the real rig, I tested it using the contest winner i-jared's publicly available [controller script](https://github.com/i-jared/balltoss-bot) **without changing a single line of code**.",
-	"It successfully located balls through the camera feed, picked them up, passed them between the arms, and coordinated all three arms to get the balls across the scoring line together.",
+	"It read the ball positions sent by the rig, picked up the balls, passed them between the arms, and coordinated all three arms to get the balls across the scoring line together.",
 	"On the real rig, its winning turn scored **943 points**. Across **24 full turns** in my simulator, it achieved an average score of about **722 points** and a highest score of **1,324 points**. More importantly, in every turn, it successfully got **all three balls across the scoring line together** at least once.",
 ];
 
 export const LIMITS = [
 	"I reverse-engineered the simulator using comma's photos, videos, publicly available code, and measurements shared by the contest winner. Without direct access to the physical rig, I could only approximate certain aspects of its behavior.",
-	"For instance, 8 of the 24 simulated turns exceeded the controller script's best real-world score, suggesting that certain aspects of the simulated environment may make the challenge easier in simulation than on the real rig.",
+	"For instance, 8 of the 24 simulated turns exceeded the controller script's best real-world score, which suggests the simulator may be easier than the real rig in some ways.",
 ];
 
 export const CREDITS =
