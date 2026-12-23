@@ -48,7 +48,7 @@ export default function BalltossWriteup() {
 			<main className="mx-auto max-w-[44rem] px-5 pb-24 sm:px-6">
 				<header className="pt-24">
 					{/* read time: 526 words at ~238 wpm, plus a little for the video and photo */}
-					<div className="font-mono text-[11px] tracking-[0.14em] text-white/45 uppercase">Dec 2026 · 3 min read · <a href="https://github.com/AreyanR/balltoss-simulator" target="_blank" rel="noreferrer" className="text-white/70 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white">GitHub repo ↗</a></div>
+					<div className="font-mono text-[11px] tracking-[0.14em] text-white/45 uppercase">Dec 2026 · 3 min read · <a href="https://github.com/AreyanR/balltoss-simulator" target="_blank" rel="noreferrer" className="text-white/70 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white">GitHub ↗</a></div>
 					<h1 className="mt-4 text-[2.25rem] leading-[1.05] font-bold tracking-tight text-balance sm:text-[3.25rem]">{TITLE}</h1>
 				</header>
 
