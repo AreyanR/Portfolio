@@ -53,9 +53,11 @@ const KIND_OVERRIDES: Record<string, Kind> = {
 	"Sisyphus-Simulator-UE5-": "game",
 };
 
-/** Card dates to show instead of the last push, for repos that were re-uploaded later. */
+/** Card dates to show instead of the last push, for repos where only the README changed since. */
 const DATES: Record<string, string> = {
 	"pacman-search-and-rl": "Jan 2025",
+	"Motor-Learning-Research-Project": "Aug 2025",
+	SitRight: "Nov 2024",
 };
 
 /** Three or four strongest tools per card, so they fit on one row. */
