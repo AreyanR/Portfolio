@@ -310,6 +310,46 @@ section[id] {
 	outline: none;
 }
 
+/* cover runs edge to edge, cancelling the card's padding */
+.project-card__cover {
+	margin: -1rem -1.05rem 0.55rem;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+	background: #0a0a0a;
+}
+
+.project-card__cover img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 0.4s ease;
+}
+
+.project-card:hover .project-card__cover img,
+.project-card:focus-visible .project-card__cover img {
+	transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.project-card__cover img {
+		transition: none;
+	}
+
+	.project-card:hover .project-card__cover img,
+	.project-card:focus-visible .project-card__cover img {
+		transform: none;
+	}
+}
+
+/* when the last card with a cover sits alone on the left, the short cards stack beside it */
+@media (min-width: 700px) {
+	.project-card:nth-child(odd):not(.project-card--plain):has(+ .project-card--plain) {
+		grid-row: span 2;
+	}
+}
+
 .project-card__head {
 	display: flex;
 	align-items: center;
@@ -336,7 +376,6 @@ section[id] {
 }
 
 .project-card__arrow {
-	margin-left: auto;
 	font-size: 12px;
 	color: rgba(255, 255, 255, 0.25);
 	transition: color 0.2s ease, transform 0.2s ease;
@@ -366,16 +405,32 @@ section[id] {
 	color: rgba(255, 255, 255, 0.48);
 }
 
-.project-card__meta {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.45rem 0.75rem;
-	margin-top: 0.35rem;
+.project-card__date {
+	margin-left: auto;
 	font-family: var(--font-mono);
 	font-size: 10px;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
-	color: rgba(255, 255, 255, 0.28);
+	color: rgba(255, 255, 255, 0.35);
+}
+
+.project-card__tech {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem;
+	margin: 0.6rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.project-card__tech li {
+	padding: 0.15rem 0.45rem;
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	border-radius: 4px;
+	background: rgba(255, 255, 255, 0.03);
+	font-family: var(--font-mono);
+	font-size: 10px;
+	color: rgba(255, 255, 255, 0.6);
 }
 
 .exp-stack {

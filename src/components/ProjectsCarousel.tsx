@@ -9,59 +9,81 @@ const PROJECT_ORDER = [
 	"ML-Ecosystem",
 	"SitRight",
 	// games and older work go last
-	"Sisyphus-Simulator-UE5-",
 	"VR-XR-GameRoom",
+	"Sisyphus-Simulator-UE5-",
+	"pacman-search-and-rl",
 	"CardBoard-Boxing",
 	"BattleBoards",
 	"ML-Agents-Racing-Simulation",
-	"AI-Coursework",
 	"Portfolio",
 ];
 
 /** Card titles that differ from the GitHub repo name. */
 const DISPLAY_NAMES: Record<string, string> = {
 	"steel-defect-classification": "Steel-Defect-Classification",
+	"pacman-search-and-rl": "Pacman Search & RL",
 };
 
-/** Card descriptions that replace the GitHub repo description. */
+/** Card descriptions that replace the GitHub repo description. Keep each to about two lines (130 characters). */
 const DESCRIPTIONS: Record<string, string> = {
+	"Motor-Learning-Research-Project":
+		"A University of Oregon lab experiment on motor learning. Participants steer with a force pad that reads how hard they press.",
 	"steel-defect-classification":
-		"Classifies six kinds of hot-rolled steel surface defects from grayscale images. I compared HOG, LBP and Gabor texture features with SVMs against a fine-tuned ResNet-18, which reached 98.89% test accuracy (356/360), and used Grad-CAM to check that the model looks at the defects.",
+		"Classifies six kinds of steel surface defects from images. A fine-tuned ResNet-18 reached 98.89% test accuracy.",
+	"ML-Ecosystem":
+		"Predator and prey agents learn to hunt, forage and survive in a shared world through reinforcement learning.",
+	SitRight: "A desktop app that watches your posture through the webcam and reminds you when you start to slouch.",
+	"Sisyphus-Simulator-UE5-": "Push a boulder up a hill as Sisyphus, only for it to roll back down. My first Unreal Engine game.",
+	"VR-XR-GameRoom": "A VR room where you use virtual hands to control a battlefield laid out on a table.",
+	"CardBoard-Boxing": "A boxing game against cardboard box opponents, with random power-ups that can flip a match.",
+	BattleBoards: "Chess crossed with turn-based combat, where pieces battle it out. Playable in the terminal.",
+	"ML-Agents-Racing-Simulation":
+		"Two agents learn to balance, walk and run by racing each other to the finish line.",
+	"pacman-search-and-rl": "Pacman agents that find paths with A*, plan against ghosts with minimax, and learn to play through Q-learning.",
 };
 
 /** Card labels that override the automatic guess. */
 const KIND_OVERRIDES: Record<string, Kind> = {
 	"steel-defect-classification": "vision",
 	SitRight: "vision",
-	"AI-Coursework": "coursework",
+	"pacman-search-and-rl": "coursework",
 	"Sisyphus-Simulator-UE5-": "game",
 };
 
+/** Three or four strongest tools per card, so they fit on one row. */
 const PROJECT_TECHNOLOGIES: Record<string, string[]> = {
-	"Balltoss Simulator": ["Python", "Robotics", "Physics simulation", "Computer vision"],
-	"Video Compression Challenge": ["Python", "PyTorch", "Machine Learning", "Quantization", "Range coding"],
-	Kurbzy: [
-		"Swift",
-		"SwiftUI",
-		"MapKit",
-		"RealityKit",
-		"Object Capture",
-		"Node.js",
-		"Express",
-		"PostgreSQL",
-	],
-	"steel-defect-classification": ["Python", "PyTorch", "ResNet-18", "scikit-learn", "scikit-image", "Grad-CAM"],
-	SitRight: ["Python", "OpenCV", "MediaPipe", "customtkinter", "plyer"],
-	"ML-Ecosystem": ["Unity", "C#", "Unity ML-Agents", "Python"],
-	"ML-Agents-Racing-Simulation": ["Unity", "C#", "Unity ML-Agents"],
-	"Motor-Learning-Research-Project": ["Python", "PsychoPy", "PSURP pressure pad"],
+	"Balltoss Simulator": ["Python", "Robotics", "Physics simulation"],
+	"Video Compression Challenge": ["Python", "PyTorch", "Quantization", "Range coding"],
+	Kurbzy: ["SwiftUI", "RealityKit", "Node.js", "PostgreSQL"],
+	"steel-defect-classification": ["Python", "PyTorch", "scikit-learn", "Grad-CAM"],
+	SitRight: ["Python", "OpenCV", "MediaPipe"],
+	"ML-Ecosystem": ["Unity", "C#", "ML-Agents"],
+	"ML-Agents-Racing-Simulation": ["Unity", "C#", "ML-Agents"],
+	"Motor-Learning-Research-Project": ["Python", "PsychoPy", "PSURP force pad"],
 	"CardBoard-Boxing": ["Unity", "C#"],
 	BattleBoards: ["Python"],
-	"VR-XR-GameRoom": ["Unity", "C#"],
+	"VR-XR-GameRoom": ["Unity", "C#", "VR"],
 	"Sisyphus-Simulator-UE5-": ["Unreal Engine 5", "Blueprints"],
-	"AI-Coursework": ["Python"],
-	Portfolio: ["React", "TypeScript", "Tailwind CSS", "Vite"],
+	"pacman-search-and-rl": ["Python", "Search", "Q-learning"],
 };
+
+/** Cover image for each card, from public/covers (960x540). A project not listed here just shows no cover. */
+const COVERS: Record<string, string> = {
+	"Balltoss Simulator": "balltoss.webp",
+	"Video Compression Challenge": "video-compression.webp",
+	Kurbzy: "kurbzy.webp",
+	"Motor-Learning-Research-Project": "motor-learning.webp",
+	"steel-defect-classification": "steel-defects.webp",
+	"ML-Ecosystem": "ml-ecosystem.webp",
+	SitRight: "sitright.webp",
+	"Sisyphus-Simulator-UE5-": "sisyphus.webp",
+	"VR-XR-GameRoom": "vr-gameroom.webp",
+	"CardBoard-Boxing": "cardboard-boxing.webp",
+	"pacman-search-and-rl": "pacman.webp",
+};
+
+/** Repos left out of the GitHub list: this site, and projects that already have their own card above it. */
+const HIDDEN_REPOS = new Set(["portfolio", "balltoss-simulator", "comma_video_compression_challenge"]);
 
 function projectRank(name: string) {
 	const i = PROJECT_ORDER.findIndex(
@@ -78,6 +100,8 @@ type Repo = {
 	language: string | null;
 	stargazers_count: number;
 	updated_at: string;
+	/** Last code push. Unlike updated_at, renaming or editing the repo page does not change it. */
+	pushed_at?: string;
 	fork?: boolean;
 	homepage?: string | null;
 };
@@ -86,7 +110,7 @@ const KURBZY_PRODUCT: Repo = {
 	id: -1,
 	name: "Kurbzy",
 	description:
-		"Designed and built a full-stack iOS product for free local furniture discovery, taking it from product concept to an end-to-end experience with map-based browsing, alerts, claims, messaging, and 3D room previews.",
+		"A full-stack iOS app for finding free furniture nearby, with map browsing, messaging and 3D room previews.",
 	html_url: "https://kurbzy.com",
 	homepage: "https://kurbzy.com",
 	language: "Swift",
@@ -99,7 +123,7 @@ const BALLTOSS_PROJECT: Repo = {
 	id: -3,
 	name: "Balltoss Simulator",
 	description:
-		"Recreates comma.ai's Balltoss robot arms, field and camera in simulation, so participants can test their controller scripts before using the real rig.",
+		"Simulates comma.ai's Balltoss robot arms, so players can test their controller scripts before using the real rig.",
 	html_url: `${import.meta.env.BASE_URL}balltoss/`,
 	language: "Python",
 	stargazers_count: 0,
@@ -111,7 +135,7 @@ const COMMA_PROJECT: Repo = {
 	id: -2,
 	name: "Video Compression Challenge",
 	description:
-		"Compresses one minute of dashcam video to 179.6 KB by storing only what two driving neural networks need to see, for a score of 0.1682.",
+		"Compresses a minute of dashcam video to 179.6 KB by keeping only what two driving neural networks need to see.",
 	html_url: `${import.meta.env.BASE_URL}comma/`,
 	language: "Python",
 	stargazers_count: 0,
@@ -254,6 +278,7 @@ function ProjectCard({
 	const technologies = PROJECT_TECHNOLOGIES[repo.name] || (repo.language ? [repo.language] : []);
 	const title = DISPLAY_NAMES[repo.name] ?? repo.name;
 	const description = DESCRIPTIONS[repo.name] ?? repo.description;
+	const cover = COVERS[repo.name];
 
 	return (
 		<a
@@ -261,13 +286,32 @@ function ProjectCard({
 			target={internal ? undefined : "_blank"}
 			rel={internal ? undefined : "noreferrer"}
 			aria-label={`${title} — ${KIND_LABEL[kind]}${internal ? "" : " — on GitHub"}`}
-			className="project-card"
+			className={cover ? "project-card" : "project-card project-card--plain"}
 		>
+			{cover ? (
+				<div className="project-card__cover">
+					<img
+						src={`${import.meta.env.BASE_URL}covers/${cover}`}
+						alt=""
+						width={960}
+						height={540}
+						loading="lazy"
+						decoding="async"
+					/>
+				</div>
+			) : null}
 			<div className="project-card__head">
 				<span className="project-card__icon">
 					<KindIcon kind={kind} />
 				</span>
 				<span className="project-card__kind">{KIND_LABEL[kind]}</span>
+				<span className="project-card__date">
+					{metaLabel ??
+						new Date(repo.pushed_at ?? repo.updated_at).toLocaleDateString(undefined, {
+							month: "short",
+							year: "numeric",
+						})}
+				</span>
 				<span className="project-card__arrow" aria-hidden>
 					{internal ? "→" : "↗"}
 				</span>
@@ -275,26 +319,12 @@ function ProjectCard({
 			<h3>{title}</h3>
 			<p>{description || "Open on GitHub →"}</p>
 			{technologies.length > 0 ? (
-				<div className="mt-4 border-t border-white/[0.08] pt-3">
-					<p className="font-mono text-[10px] text-white/35">Technologies</p>
-					<div className="mt-1.5 flex flex-wrap gap-1">
-						{technologies.map((technology) => (
-							<span key={technology} className="rounded border border-white/[0.1] bg-white/[0.03] px-1.5 py-0.5 font-mono text-[9px] text-white/50">
-								{technology}
-							</span>
-						))}
-					</div>
-				</div>
+				<ul className="project-card__tech" aria-label="Technologies">
+					{technologies.map((technology) => (
+						<li key={technology}>{technology}</li>
+					))}
+				</ul>
 			) : null}
-			<div className="project-card__meta">
-				<span>
-					{metaLabel ??
-						new Date(repo.updated_at).toLocaleDateString(undefined, {
-							month: "short",
-							year: "numeric",
-						})}
-				</span>
-			</div>
 		</a>
 	);
 }
@@ -319,8 +349,11 @@ export default function ProjectsCarousel({
 				const cleaned = data
 					.filter((r) => !r.fork)
 					.filter((r) => !r.name.startsWith("."))
-					.filter((r) => r.name.toLowerCase() !== "portfolio")
+					.filter((r) => !HIDDEN_REPOS.has(r.name.toLowerCase()))
 					.sort((a, b) => {
+						// cards without a cover go last
+						const covered = Number(b.name in COVERS) - Number(a.name in COVERS);
+						if (covered !== 0) return covered;
 						const ra = projectRank(a.name);
 						const rb = projectRank(b.name);
 						if (ra !== rb) return ra - rb;
