@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 const GITHUB_USER = "AreyanR";
 
@@ -7,8 +7,8 @@ const PROJECT_ORDER = [
 	"Motor-Learning-Research-Project",
 	"steel-defect-classification",
 	"ML-Ecosystem",
+	// everything below goes in the "More" dropdown, see MAIN_REPOS
 	"SitRight",
-	// games and older work go last
 	"VR-XR-GameRoom",
 	"Sisyphus-Simulator-UE5-",
 	"pacman-search-and-rl",
@@ -17,6 +17,9 @@ const PROJECT_ORDER = [
 	"ML-Agents-Racing-Simulation",
 	"Portfolio",
 ];
+
+/** GitHub repos shown up front, next to the hand-written cards. Every other repo goes in the "More" dropdown. */
+const MAIN_REPOS = new Set(["Motor-Learning-Research-Project", "steel-defect-classification", "ML-Ecosystem"]);
 
 /** Card titles that differ from the GitHub repo name. */
 const DISPLAY_NAMES: Record<string, string> = {
@@ -48,6 +51,11 @@ const KIND_OVERRIDES: Record<string, Kind> = {
 	SitRight: "vision",
 	"pacman-search-and-rl": "coursework",
 	"Sisyphus-Simulator-UE5-": "game",
+};
+
+/** Card dates to show instead of the last push, for repos that were re-uploaded later. */
+const DATES: Record<string, string> = {
+	"pacman-search-and-rl": "Jan 2025",
 };
 
 /** Three or four strongest tools per card, so they fit on one row. */
@@ -307,6 +315,7 @@ function ProjectCard({
 				<span className="project-card__kind">{KIND_LABEL[kind]}</span>
 				<span className="project-card__date">
 					{metaLabel ??
+						DATES[repo.name] ??
 						new Date(repo.pushed_at ?? repo.updated_at).toLocaleDateString(undefined, {
 							month: "short",
 							year: "numeric",
@@ -335,6 +344,17 @@ export default function ProjectsCarousel({
 	const [repos, setRepos] = useState<Repo[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(false);
+	const [showMore, setShowMore] = useState(false);
+	const toggleRef = useRef<HTMLButtonElement>(null);
+	const toggleMore = () => {
+		setShowMore(!showMore);
+		// closing removes everything above the button, so keep the button in view
+		if (showMore) {
+			requestAnimationFrame(() => toggleRef.current?.scrollIntoView({ block: "center", behavior: "instant" }));
+		}
+	};
+	const mainRepos = repos.filter((repo) => MAIN_REPOS.has(repo.name));
+	const moreRepos = repos.filter((repo) => !MAIN_REPOS.has(repo.name));
 
 	useEffect(() => {
 		let cancelled = false;
@@ -406,7 +426,7 @@ export default function ProjectsCarousel({
 						Couldn’t load GitHub repos right now.
 					</p>
 				) : (
-					repos.map((repo) => (
+					mainRepos.map((repo) => (
 						<ProjectCard
 							key={repo.id}
 							repo={repo}
@@ -415,6 +435,31 @@ export default function ProjectsCarousel({
 					))
 				)}
 			</div>
+
+			{moreRepos.length > 0 ? (
+				<>
+					<div id="more-projects" className="project-grid" hidden={!showMore}>
+						{moreRepos.map((repo) => (
+							<ProjectCard
+								key={repo.id}
+								repo={repo}
+								kind={classifyRepo(repo)}
+							/>
+						))}
+					</div>
+					<button
+						ref={toggleRef}
+						type="button"
+						className="project-toggle"
+						aria-expanded={showMore}
+						aria-controls="more-projects"
+						onClick={toggleMore}
+					>
+						{showMore ? "Show less" : "More projects"}
+						<span aria-hidden>{showMore ? "↑" : "↓"}</span>
+					</button>
+				</>
+			) : null}
 		</section>
 	);
 }
